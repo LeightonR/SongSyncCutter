@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="ssc-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#191B24"/>
+      <stop offset="100%" stop-color="#0E0F14"/>
+    </linearGradient>
+    <linearGradient id="ssc-grad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22D3EE"/>
+      <stop offset="48%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#8B5CF6"/>
+    </linearGradient>
+    <linearGradient id="ssc-cut" x1="32" y1="6" x2="32" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#22D3EE"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#ssc-bg)" stroke="#2E3244" stroke-width="2"/>
+  <!-- Stacked video timeline tracks -->
+  <rect x="11" y="13" width="17" height="6" rx="2" fill="#3B82F6" opacity="0.9"/>
+  <rect x="35" y="13" width="18" height="6" rx="2" fill="#8B5CF6" opacity="0.9"/>
+  <rect x="17" y="22" width="11" height="6" rx="2" fill="#60A5FA" opacity="0.85"/>
+  <rect x="35" y="22" width="14" height="6" rx="2" fill="#A78BFA" opacity="0.85"/>
+  <!-- Precision waveform track -->
+  <rect x="11" y="40" width="3" height="8" rx="1.5" fill="url(#ssc-grad)"/>
+  <rect x="16" y="36" width="3" height="16" rx="1.5" fill="url(#ssc-grad)"/>
+  <rect x="21" y="39" width="3" height="10" rx="1.5" fill="url(#ssc-grad)"/>
+  <rect x="26" y="34" width="3" height="20" rx="1.5" fill="url(#ssc-grad)"/>
+  <rect x="36" y="35" width="3" height="18" rx="1.5" fill="url(#ssc-grad)"/>
+  <rect x="41" y="38" width="3" height="12" rx="1.5" fill="url(#ssc-grad)"/>
+  <rect x="46" y="36" width="3" height="16" rx="1.5" fill="url(#ssc-grad)"/>
+  <rect x="51" y="41" width="3" height="6" rx="1.5" fill="url(#ssc-grad)"/>
+  <!-- Sub-millisecond laser razor playhead -->
+  <line x1="32" y1="9" x2="32" y2="55" stroke="url(#ssc-cut)" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="28,9 36,9 32,14.5" fill="#34D399"/>
+</svg>

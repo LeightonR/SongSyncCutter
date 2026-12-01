@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SongSync Cutter</title>
+  <style>
+    html, body {
+      margin: 0; padding: 16px;
+      background: #18181b; color: #f1f1f4;
+      font-family: "Segoe UI", sans-serif; font-size: 13px;
+    }
+    .card {
+      background: #222226; border: 1px solid #383840; border-radius: 8px;
+      padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    h1 { margin: 0; font-size: 15px; }
+    p { margin: 0; color: #a1a1aa; font-size: 12px; }
+    button {
+      background: #3b82f6; color: #fff; border: 0; border-radius: 6px;
+      padding: 9px 12px; font-weight: 600; cursor: pointer;
+    }
+    button:hover { background: #2563eb; }
+    code { color: #60a5fa; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>SongSync Cutter Bridge Active</h1>
+    <p id="bridge-status">Starting live Premiere Pro bridge on <code>http://127.0.0.1:17425</code>...</p>
+    <button id="btn-popout">Open SongSync Cutter Window</button>
+  </div>
+  <script src="js/panel.js"></script>
+</body>
+</html>

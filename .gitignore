@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Local runtime & media artifacts (never commit user media or project files)
+runtime_config.json
+*.prproj
+*.mov
+*.MOV
+*.mp4
+*.MP4
+*.wav
+*.WAV
+*.flac
+*.FLAC
+*.mp3
+*.MP3
+*.m4a
+*.M4A
+*_SongSync.xml
+*_test_result.json
+dist/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.log
+.vscode/

@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SongSync Cutter — Sub-Millisecond Multi-Take Auto-Sync for Premiere Pro</title>
+  <meta name="description" content="Free MIT open-source Adobe Premiere Pro extension that automatically finds every take of a song in continuous camera footage, syncs to 48 kHz sub-millisecond precision, and cuts & links color-safely." />
+  <link rel="icon" type="image/png" href="./assets/logo.png" />
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --surface: #13151d;
+      --surface-2: #1a1d28;
+      --border: #272b3b;
+      --text: #f3f4f8;
+      --muted: #9ca3b8;
+      --blue: #3b82f6;
+      --violet: #8b5cf6;
+      --cyan: #22d3ee;
+      --green: #34d399;
+      --mono: "JetBrains Mono", Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: #60a5fa; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    .nav {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(11, 12, 16, 0.82);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    .nav-brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 800; font-size: 16px; color: #fff; text-decoration: none;
+    }
+    .nav-brand img { width: 32px; height: 32px; border-radius: 8px; }
+    .nav-links { display: flex; align-items: center; gap: 22px; font-size: 14px; color: var(--muted); }
+    .nav-links a { color: var(--muted); font-weight: 500; }
+    .nav-links a:hover { color: #fff; text-decoration: none; }
+    .btn-nav {
+      background: linear-gradient(135deg, var(--blue), var(--violet));
+      color: #fff !important; padding: 8px 16px; border-radius: 8px; font-weight: 600;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 68px 0 48px;
+      text-align: center;
+      background: radial-gradient(ellipse 80% 55% at 50% 0%, rgba(59, 130, 246, 0.16), transparent 70%);
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 13px; border-radius: 999px;
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #93c5fd; font-size: 12px; font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      margin: 0 auto 16px; max-width: 820px;
+      font-size: clamp(34px, 5vw, 56px); line-height: 1.08;
+      letter-spacing: -0.025em; font-weight: 800;
+      background: linear-gradient(180deg, #ffffff 30%, #a5b4fc 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero p.lead {
+      margin: 0 auto 28px; max-width: 680px;
+      font-size: 17px; color: var(--muted);
+    }
+    .hero-cta {
+      display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 42px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 22px; border-radius: 10px;
+      font-size: 14px; font-weight: 700; text-decoration: none !important;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #fff; box-shadow: 0 10px 30px rgba(59, 130, 246, 0.28);
+    }
+    .btn-ghost {
+      background: var(--surface-2); color: #e5e7eb; border: 1px solid var(--border);
+    }
+    .hero-img {
+      width: 100%; border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Sections */
+    section { padding: 64px 0; }
+    .sec-title {
+      text-align: center; font-size: 32px; font-weight: 800; margin: 0 0 10px;
+      letter-spacing: -0.02em;
+    }
+    .sec-sub {
+      text-align: center; color: var(--muted); max-width: 640px;
+      margin: 0 auto 40px; font-size: 15px;
+    }
+
+    /* Feature grid */
+    .features {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 24px;
+    }
+    .card-badge {
+      display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 700;
+      padding: 3px 8px; border-radius: 5px; margin-bottom: 12px;
+      background: rgba(34, 211, 238, 0.12); color: var(--cyan);
+    }
+    .card h3 { margin: 0 0 8px; font-size: 17px; }
+    .card p { margin: 0; font-size: 14px; color: var(--muted); }
+
+    /* Split showcase */
+    .split {
+      display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 36px; align-items: center;
+    }
+    @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+    .ui-frame {
+      width: 100%; max-width: 470px; margin: 0 auto; display: block;
+      border-radius: 14px; border: 1px solid #32374a;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+    }
+    .checklist { list-style: none; padding: 0; margin: 20px 0 0; display: flex; flex-direction: column; gap: 12px; }
+    .checklist li { display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; color: #d1d5db; }
+    .check-dot { color: var(--green); font-weight: 900; }
+
+    /* Install tabs */
+    .install-box {
+      max-width: 780px; margin: 0 auto;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden;
+    }
+    .install-tabs { display: flex; border-bottom: 1px solid var(--border); background: #0f1118; }
+    .itab {
+      flex: 1; padding: 12px; background: transparent; border: 0;
+      color: var(--muted); font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .itab.active { color: #fff; background: var(--surface); box-shadow: inset 0 -2px 0 var(--blue); }
+    .ipane { display: none; padding: 24px; }
+    .ipane.active { display: block; }
+    pre.code {
+      background: #0a0b10; border: 1px solid #242838; border-radius: 8px;
+      padding: 14px 16px; overflow-x: auto; font-family: var(--mono);
+      font-size: 13px; color: #93c5fd; margin: 12px 0;
+    }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 36px 0;
+      text-align: center; font-size: 13px; color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="container nav-inner">
+      <a class="nav-brand" href="#">
+        <img src="./assets/logo.png" alt="SongSync Cutter" />
+        <span>SongSync Cutter</span>
+      </a>
+      <div class="nav-links">
+        <a href="#workflow">Workflow</a>
+        <a href="#features">Features</a>
+        <a href="#ui">Studio UI</a>
+        <a href="#install" class="btn-nav">Install Free (MIT)</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <div class="eyebrow">✦ Open-Source MIT · Adobe Premiere Pro 2022–2027+ &amp; Beta · 100% Offline</div>
+      <h1>Auto-Sync Every Take Down to the Micro-Millisecond.</h1>
+      <p class="lead">Bring one long camera roll and one master song (.WAV, .FLAC, .MP3, .M4A) into Premiere Pro. SongSync Cutter finds every play-through, locks at 48 kHz sub-sample precision, razor-cuts every take, and builds color-safe linked reels automatically.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#install">Install for Windows &amp; macOS</a>
+        <a class="btn btn-ghost" href="https://github.com/LeightonR/SongSyncCutter" target="_blank" rel="noopener">View on GitHub</a>
+        <a class="btn btn-ghost" href="https://github.com/LeightonR/SongSyncCutter/archive/refs/heads/main.zip">Download ZIP</a>
+      </div>
+      <img class="hero-img" src="./assets/hero-banner.png" alt="SongSync Cutter Hero Banner" />
+    </div>
+  </header>
+
+  <section id="workflow">
+    <div class="container">
+      <h2 class="sec-title">Three Steps. Zero Manual Beat-Matching.</h2>
+      <p class="sec-sub">Built for music video editors, dance reels, live performances, and multi-take studio shoots—including 40+ GB ProRes RAW camera rolls.</p>
+      <img class="hero-img" src="./assets/workflow-diagram.png" alt="3-Step SongSync Workflow" />
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="container">
+      <h2 class="sec-title">Engineered for Real-World On-Set Footage</h2>
+      <p class="sec-sub">Room reverb, people talking over the speaker, repeating 4-bar electronic loops, and silent SDI recorder channels won't fool it.</p>
+      <div class="features">
+        <div class="card">
+          <span class="card-badge">48 kHz GCC-PHAT</span>
+          <h3>Sub-Millisecond Alignment</h3>
+          <p>Combines 40-band Log-Mel spectral discovery with 48 kHz onset-envelope lock-in and polarity-invariant GCC-PHAT parabolic peak interpolation—mapped directly to Premiere's 254.016 GHz tick grid.</p>
+        </div>
+        <div class="card">
+          <span class="card-badge">MULTI-TAKE AUTO-CUT</span>
+          <h3>Every Full &amp; Partial Edition</h3>
+          <p>Shot 6 takes of the chorus in one continuous roll? Started recording mid-song on Take 1? SongSync Cutter discovers every single run and trims each clip to exact playback boundaries.</p>
+        </div>
+        <div class="card">
+          <span class="card-badge">COLOR-SAFE REELS</span>
+          <h3>Flatten &amp; Link Without Losing Grades</h3>
+          <p>Turns stacked V1–VN takes into a single-track V1 + linked A1 playable reel while preserving 100% of Premiere Pro 27 Color stacks (Adjust 1), ACEScct, Lumetri Color, and Adjustment Layers.</p>
+        </div>
+        <div class="card">
+          <span class="card-badge">SMART AUDIO INGEST</span>
+          <h3>ProRes RAW &amp; Multi-Channel Ready</h3>
+          <p>Extracts audio-only streams at native 48 kHz in seconds and automatically filters out dead/noise-floor SDI channels on Atomos Shogun &amp; cinema camera rigs.</p>
+        </div>
+        <div class="card">
+          <span class="card-badge">ZERO BLANK PANELS</span>
+          <h3>Reflexive Modern Studio Bridge</h3>
+          <p>Avoids legacy Chrome 99 CEP blank-screen glitches on RTX 50-series &amp; high-DPI displays via a live loopback bridge into Premiere Pro's ExtendScript runtime.</p>
+        </div>
+        <div class="card">
+          <span class="card-badge">100% OFFLINE · MIT</span>
+          <h3>Yours Forever, Zero Subscriptions</h3>
+          <p>No cloud uploads, no licensing servers, no telemetry. Install in 30 seconds on Windows or macOS with automatic isolated Python virtual-env bootstrapping.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="ui">
+    <div class="container">
+      <div class="split">
+        <div>
+          <h2 style="font-size:32px;font-weight:800;margin:0 0 12px;letter-spacing:-0.02em;">Feels Right at Home Inside Premiere Pro.</h2>
+          <p style="color:var(--muted);font-size:15px;">Designed with authentic Adobe Spectrum dark chrome, Premiere video/audio track pills, and an interactive Visual Timeline Sync Map that jumps your playhead live.</p>
+          <ul class="checklist">
+            <li><span class="check-dot">✓</span><span><strong>Interactive Timeline Sync Map:</strong> Inspect every take overlaid on your master song waveform and click any block to jump Premiere's playhead.</span></li>
+            <li><span class="check-dot">✓</span><span><strong>Per-Take PHAT Telemetry:</strong> See exact video/song timecodes, microsecond offsets, PHAT z-scores, and envelope-to-PHAT agreement.</span></li>
+            <li><span class="check-dot">✓</span><span><strong>One-Click Flatten &amp; Link Tab:</strong> Build color-safe single-track playable reels with native video+audio linking.</span></li>
+            <li><span class="check-dot">✓</span><span><strong>Direct Disk Import &amp; XML Export:</strong> Native OS file browser and portable Premiere Pro FCP7 XML export built right in.</span></li>
+          </ul>
+        </div>
+        <div>
+          <img class="ui-frame" src="./assets/ui-preview.png" alt="SongSync Cutter Premiere Pro UI" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="container">
+      <h2 class="sec-title">Install in Under 60 Seconds</h2>
+      <p class="sec-sub">Works on Windows 10/11 and macOS (Apple Silicon &amp; Intel) with Adobe Premiere Pro 2022–2027+ and Beta.</p>
+      <div class="install-box">
+        <div class="install-tabs">
+          <button class="itab active" data-target="win">Windows (10 / 11)</button>
+          <button class="itab" data-target="mac">macOS (Apple Silicon &amp; Intel)</button>
+        </div>
+        <div class="ipane active" id="ipane-win">
+          <p style="margin-top:0;color:var(--muted);">Clone or <a href="https://github.com/LeightonR/SongSyncCutter/archive/refs/heads/main.zip">download the ZIP</a>, then double-click <strong>Install-Windows.bat</strong> or run in PowerShell:</p>
+          <pre class="code">git clone https://github.com/LeightonR/SongSyncCutter.git
+cd SongSyncCutter
+powershell -ExecutionPolicy Bypass -File .\install.ps1</pre>
+          <p style="margin-bottom:0;font-size:13px;color:var(--muted);">Auto-verifies Python 3.9+, installs FFmpeg via winget if needed, creates an isolated <code>.venv</code> for audio DSP dependencies, installs the CEP extension, and enables <code>PlayerDebugMode</code> for CSXS 10–15. Then restart Premiere Pro and open <strong>Window → Extensions → SongSync Cutter</strong>.</p>
+        </div>
+        <div class="ipane" id="ipane-mac">
+          <p style="margin-top:0;color:var(--muted);">Run in Terminal:</p>
+          <pre class="code">git clone https://github.com/LeightonR/SongSyncCutter.git
+cd SongSyncCutter
+chmod +x ./install-macos.sh && ./install-macos.sh</pre>
+          <p style="margin-bottom:0;font-size:13px;color:var(--muted);">Auto-detects Python 3 &amp; Homebrew FFmpeg, bootstraps an isolated <code>.venv</code>, installs to <code>~/Library/Application Support/Adobe/CEP/extensions</code>, and enables <code>PlayerDebugMode</code> for CSXS 10–15. Restart Premiere Pro and open <strong>Window → Extensions → SongSync Cutter</strong>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <p style="margin:0 0 8px;"><strong>SongSync Cutter</strong> · MIT License · Free &amp; Open Source</p>
+      <p style="margin:0;font-size:12px;opacity:0.75;">Adobe® and Adobe Premiere Pro® are registered trademarks of Adobe Inc. SongSync Cutter is an independent community project and is not affiliated with or endorsed by Adobe Inc.</p>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.itab').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var t = btn.dataset.target;
+        document.querySelectorAll('.itab').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        document.querySelectorAll('.ipane').forEach(function (p) { p.classList.toggle('active', p.id === 'ipane-' + t); });
+      });
+    });
+  </script>
+</body>
+</html>

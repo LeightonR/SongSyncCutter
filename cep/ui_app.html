@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SongSync Cutter — Adobe Premiere Pro</title>
+  <link rel="icon" type="image/png" href="/assets/logo-128.png" />
+  <style>
+    :root {
+      /* Authentic Adobe Premiere Pro / Spectrum Dark Pro tokens */
+      --pp-frame: #161616;
+      --pp-bg: #1D1D1D;
+      --pp-panel: #232323;
+      --pp-surface: #2B2B2B;
+      --pp-surface-hover: #333333;
+      --pp-inset: #171717;
+      --pp-border: #383838;
+      --pp-border-subtle: #2E2E2E;
+      --pp-text: #E6E6E6;
+      --pp-text-dim: #9E9E9E;
+      --pp-text-muted: #727272;
+      --pp-blue: #1473E6;
+      --pp-blue-hover: #2680EB;
+      --pp-blue-soft: rgba(20, 115, 230, 0.16);
+      --pp-video: #5680D8;
+      --pp-audio: #2E9E8F;
+      --pp-violet: #7C5CE0;
+      --pp-violet-hover: #8D6FF0;
+      --pp-green: #2EB872;
+      --pp-green-soft: rgba(46, 184, 114, 0.15);
+      --pp-amber: #E5A00D;
+      --pp-red: #D7373F;
+      --pp-cyan: #22D3EE;
+      --mono: "JetBrains Mono", "Cascadia Mono", Consolas, "SF Mono", monospace;
+      --sans: "Adobe Clean", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--pp-frame);
+      color: var(--pp-text);
+      font-family: var(--sans);
+      font-size: 12px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* Scrollbar matching Premiere Pro */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: var(--pp-frame); }
+    ::-webkit-scrollbar-thumb { background: #3D3D3D; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #525252; }
+
+    .shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      background: var(--pp-bg);
+    }
+
+    /* Top Premiere Panel Chrome */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      background: #1A1A1A;
+      border-bottom: 1px solid #0E0E0E;
+      box-shadow: inset 0 -1px 0 #2A2A2A;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1px solid #35384A;
+      flex-shrink: 0;
+      background: #111217;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: #F4F4F6;
+    }
+
+    .ver-tag {
+      font-size: 9.5px;
+      font-weight: 700;
+      font-family: var(--mono);
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: #282B36;
+      color: #8AB4F8;
+      border: 1px solid #383E52;
+    }
+
+    .brand-sub {
+      margin: 0;
+      font-size: 10.5px;
+      color: var(--pp-text-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .conn-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 3px;
+      font-size: 10.5px;
+      font-weight: 600;
+      background: var(--pp-green-soft);
+      color: #4AD991;
+      border: 1px solid rgba(46, 184, 114, 0.35);
+    }
+
+    .conn-badge.offline {
+      background: rgba(229, 160, 13, 0.14);
+      color: #F5C04C;
+      border-color: rgba(229, 160, 13, 0.35);
+    }
+
+    .conn-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 6px currentColor;
+    }
+
+    /* Premiere Pro Panel Tab Bar */
+    .tabbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      background: #1F1F1F;
+      border-bottom: 1px solid #111111;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 2px;
+    }
+
+    .tab-btn {
+      position: relative;
+      background: transparent;
+      border: 0;
+      color: var(--pp-text-dim);
+      font-family: var(--sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 8px 11px;
+      cursor: pointer;
+      transition: color 0.12s;
+    }
+
+    .tab-btn:hover { color: var(--pp-text); }
+
+    .tab-btn.active {
+      color: #FFFFFF;
+    }
+
+    .tab-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: 0;
+      height: 2px;
+      background: var(--pp-blue-hover);
+      border-radius: 2px 2px 0 0;
+    }
+
+    .seq-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      color: var(--pp-text-dim);
+      max-width: 185px;
+    }
+
+    .seq-chip-name {
+      color: var(--pp-text);
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Main Workspace Content */
+    .content {
+      flex: 1;
+      padding: 11px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tab-pane { display: none; flex-direction: column; gap: 10px; }
+    .tab-pane.active { display: flex; }
+
+    /* Premiere Studio Section Box */
+    .pane-box {
+      background: var(--pp-panel);
+      border: 1px solid var(--pp-border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      background: #272727;
+      border-bottom: 1px solid #1A1A1A;
+    }
+
+    .pane-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #B4B4B4;
+    }
+
+    .pane-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    /* Premiere Track Source Rows */
+    .track-input-row {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .track-pill {
+      height: 28px;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #FFFFFF;
+    }
+
+    .track-pill.video {
+      background: linear-gradient(180deg, #4B74CB, #395CA8);
+      border: 1px solid #6990E2;
+    }
+
+    .track-pill.audio {
+      background: linear-gradient(180deg, #2B9687, #1E7569);
+      border: 1px solid #41B5A5;
+    }
+
+    .field-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .field-label {
+      font-size: 10.5px;
+      color: var(--pp-text-dim);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    select, input[type="number"], input[type="text"] {
+      width: 100%;
+      background: var(--pp-inset);
+      color: var(--pp-text);
+      border: 1px solid #3C3C3C;
+      border-radius: 3px;
+      padding: 6px 8px;
+      font-family: var(--sans);
+      font-size: 11.5px;
+      outline: none;
+      transition: border-color 0.12s;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--pp-blue-hover);
+      box-shadow: 0 0 0 1px rgba(38, 128, 235, 0.35);
+    }
+
+    /* Segmented Output Mode Cards */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .mode-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 8px 9px;
+      background: #1B1B1B;
+      border: 1px solid #383838;
+      border-radius: 4px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.12s, background 0.12s;
+    }
+
+    .mode-card:hover { background: #212121; border-color: #505050; }
+
+    .mode-card.selected {
+      background: rgba(20, 115, 230, 0.14);
+      border-color: var(--pp-blue-hover);
+      box-shadow: inset 0 0 0 1px rgba(38, 128, 235, 0.35);
+    }
+
+    .mode-card-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #F0F0F2;
+    }
+
+    .mode-card-sub {
+      font-size: 10px;
+      color: var(--pp-text-dim);
+    }
+
+    /* Compact Settings Grid */
+    .opts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 10px;
+      padding-top: 2px;
+    }
+
+    .chk-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: #D4D4D4;
+      cursor: pointer;
+    }
+
+    .chk-row input[type="checkbox"] {
+      accent-color: var(--pp-blue-hover);
+      width: 13px;
+      height: 13px;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .stepper-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      color: #D4D4D4;
+    }
+
+    .stepper-row input {
+      width: 56px;
+      padding: 3px 6px;
+      font-family: var(--mono);
+      text-align: right;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 3px;
+      border: 1px solid transparent;
+      padding: 7px 11px;
+      font-family: var(--sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #FFFFFF;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s, opacity 0.12s;
+    }
+
+    .btn:disabled { opacity: 0.38; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #2680EB, #1473E6);
+      border-color: #378EF0;
+    }
+    .btn-primary:hover:not(:disabled) { background: linear-gradient(180deg, #378EF0, #1D7AE8); }
+
+    .btn-secondary {
+      background: var(--pp-surface);
+      border-color: #464646;
+      color: var(--pp-text);
+    }
+    .btn-secondary:hover:not(:disabled) { background: var(--pp-surface-hover); border-color: #5A5A5A; }
+
+    .btn-violet {
+      background: linear-gradient(180deg, #8666EA, #6D4CD4);
+      border-color: #9A7EF5;
+    }
+    .btn-violet:hover:not(:disabled) { background: linear-gradient(180deg, #9576F4, #7B5AE0); }
+
+    .btn-green {
+      background: linear-gradient(180deg, #2EB872, #239A5D);
+      border-color: #3FD187;
+      padding: 4px 10px;
+      font-size: 11px;
+    }
+    .btn-green:hover:not(:disabled) { background: linear-gradient(180deg, #38C97F, #28AA67); }
+
+    .btn-danger {
+      background: #5E1D21;
+      border-color: #8A2C32;
+      color: #F8C4C7;
+    }
+    .btn-danger:hover:not(:disabled) { background: #7A2429; }
+
+    .btn-icon {
+      padding: 4px 7px;
+      font-size: 11px;
+      background: var(--pp-surface);
+      border-color: #424242;
+      color: var(--pp-text);
+    }
+    .btn-icon:hover:not(:disabled) { background: #3A3A3A; }
+
+    .action-bar {
+      display: grid;
+      grid-template-columns: 1.7fr 1fr auto;
+      gap: 7px;
+    }
+
+    /* Telemetry Progress Strip */
+    .telemetry-bar {
+      background: #1A1A1A;
+      border: 1px solid var(--pp-border);
+      border-radius: 4px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .telemetry-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+    }
+
+    #status-text {
+      color: var(--pp-text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    #progress-pct {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 11px;
+      color: #5FA8FF;
+      flex-shrink: 0;
+    }
+
+    .meter-track {
+      height: 5px;
+      background: #101010;
+      border-radius: 3px;
+      overflow: hidden;
+      border: 1px solid #262626;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #1473E6, #22D3EE, #2EB872);
+      transition: width 0.2s ease;
+    }
+
+    /* Interactive Premiere Mini-Timeline Visualizer */
+    .mini-timeline {
+      background: #141416;
+      border: 1px solid #2F323B;
+      border-radius: 4px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .tl-ruler {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      color: #777C8A;
+      padding-left: 30px;
+      padding-bottom: 3px;
+      border-bottom: 1px solid #24262E;
+    }
+
+    .tl-lane {
+      display: grid;
+      grid-template-columns: 26px 1fr;
+      align-items: center;
+      gap: 5px;
+      height: 17px;
+    }
+
+    .tl-label {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #8E95A8;
+      text-align: center;
+      background: #1E2028;
+      border: 1px solid #2C2F3A;
+      border-radius: 2px;
+      line-height: 15px;
+    }
+
+    .tl-label.audio { color: #4FD1C0; border-color: #214B46; background: #142B29; }
+
+    .tl-track {
+      position: relative;
+      height: 15px;
+      background: #1A1B20;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .tl-clip {
+      position: absolute;
+      top: 1px;
+      bottom: 1px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, #3568C9, #6E52CE);
+      border: 1px solid rgba(130, 175, 255, 0.55);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      padding: 0 4px;
+      font-size: 9px;
+      font-weight: 700;
+      color: #FFFFFF;
+      overflow: hidden;
+      white-space: nowrap;
+      transition: filter 0.12s;
+    }
+
+    .tl-clip:hover { filter: brightness(1.22); }
+
+    .tl-song-wave {
+      position: absolute;
+      inset: 1px;
+      border-radius: 2px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(46, 158, 143, 0.72) 0px,
+          rgba(46, 158, 143, 0.72) 2px,
+          rgba(34, 211, 238, 0.25) 2px,
+          rgba(34, 211, 238, 0.25) 4px
+        );
+      border: 1px solid rgba(64, 200, 180, 0.45);
+    }
+
+    /* Detected Takes List */
+    .takes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 225px;
+      overflow-y: auto;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 18px 10px;
+      color: var(--pp-text-muted);
+      font-size: 11px;
+    }
+
+    .take-item {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      background: #1B1B1D;
+      border: 1px solid #323236;
+      border-left: 3px solid var(--pp-video);
+      border-radius: 3px;
+    }
+
+    .take-item:hover { border-color: #4A4A52; border-left-color: #6EA1FF; }
+
+    .take-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .take-name { font-weight: 700; font-size: 11.5px; color: #F2F2F5; }
+
+    .badge {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+
+    .badge-dur { background: rgba(96, 165, 250, 0.14); color: #7CC0FF; }
+    .badge-lock { background: rgba(46, 184, 114, 0.15); color: #4AD991; }
+    .badge-delta { background: rgba(139, 92, 246, 0.16); color: #C4B5FD; }
+
+    .take-tc {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--pp-text-dim);
+      margin-top: 2px;
+      user-select: text;
+    }
+
+    /* Color-Safe Callout Banner */
+    .callout {
+      display: flex;
+      gap: 9px;
+      padding: 9px 10px;
+      border-radius: 4px;
+      background: rgba(124, 92, 224, 0.12);
+      border: 1px solid rgba(141, 111, 240, 0.35);
+    }
+
+    .callout-icon {
+      font-size: 16px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .callout h3 {
+      margin: 0 0 3px;
+      font-size: 11.5px;
+      color: #DDD6FE;
+    }
+
+    .callout p {
+      margin: 0;
+      font-size: 10.5px;
+      color: #C4C4CC;
+    }
+
+    .file-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+    }
+
+    .console {
+      margin: 0;
+      padding: 8px;
+      background: #121214;
+      border: 1px solid #2A2A2E;
+      border-radius: 3px;
+      height: 175px;
+      overflow-y: auto;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: #A8B1C2;
+      white-space: pre-wrap;
+      word-break: break-all;
+      user-select: text;
+    }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      background: #161616;
+      border-top: 1px solid #282828;
+      font-size: 10px;
+      color: var(--pp-text-muted);
+    }
+
+    .footer-right {
+      font-family: var(--mono);
+      color: #6B7280;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Top Premiere Panel Header -->
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-icon" src="/assets/logo-128.png" alt="SongSync Cutter" onerror="this.style.display='none'" />
+        <div style="min-width:0;">
+          <div class="brand-title-row">
+            <h1>SongSync Cutter</h1>
+            <span class="ver-tag">v1.0.0</span>
+          </div>
+          <p class="brand-sub">48 kHz Sub-Millisecond Multi-Take Auto-Sync for Premiere Pro</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span id="conn-badge" class="conn-badge">
+          <span class="conn-dot"></span>
+          <span id="conn-text">Premiere Live</span>
+        </span>
+        <button id="btn-refresh" class="btn btn-icon" title="Refresh active Premiere sequence">↻ Refresh</button>
+      </div>
+    </header>
+
+    <!-- Premiere Pro Tab Bar -->
+    <nav class="tabbar">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="sync">Sync &amp; Cut</button>
+        <button class="tab-btn" data-tab="flatten">Flatten &amp; Link</button>
+        <button class="tab-btn" data-tab="tools">Import &amp; Logs</button>
+      </div>
+      <div class="seq-chip" title="Active Premiere Pro Sequence">
+        <span>SEQ:</span>
+        <span id="seq-name" class="seq-chip-name">Scanning…</span>
+      </div>
+    </nav>
+
+    <main class="content">
+      <!-- ==================== TAB 1: SYNC & CUT ==================== -->
+      <section class="tab-pane active" id="pane-sync">
+        <div class="pane-box">
+          <div class="pane-head">
+            <span class="pane-title">Sequence Media Pairing</span>
+            <span id="track-summary" style="font-family:var(--mono);font-size:10px;color:#8E95A8;">0V · 0A</span>
+          </div>
+          <div class="pane-body">
+            <div class="track-input-row">
+              <div class="track-pill video">V</div>
+              <div class="field-stack">
+                <span class="field-label"><span>Camera Footage Clip</span><span>Video Track</span></span>
+                <select id="video-select"></select>
+              </div>
+            </div>
+
+            <div class="track-input-row">
+              <div class="track-pill audio">A</div>
+              <div class="field-stack">
+                <span class="field-label"><span>Reference Master Song</span><span>WAV · FLAC · MP3 · M4A</span></span>
+                <select id="song-select"></select>
+              </div>
+            </div>
+
+            <div class="mode-grid" id="mode-grid">
+              <button type="button" class="mode-card selected" data-mode="stack_over_song">
+                <span class="mode-card-title">Stack Over Master Song</span>
+                <span class="mode-card-sub">Cut takes on V1–VN aligned to single A1 song</span>
+              </button>
+              <button type="button" class="mode-card" data-mode="cut_in_place">
+                <span class="mode-card-title">Cut Reel + Paired Song</span>
+                <span class="mode-card-sub">Sequential V1 cuts with tick-exact A1 slices</span>
+              </button>
+            </div>
+
+            <div class="opts-grid">
+              <label class="chk-row"><input type="checkbox" id="opt-new-seq" checked /> Non-destructive new sequence</label>
+              <label class="chk-row"><input type="checkbox" id="opt-mute-cam" checked /> Mute camera scratch audio</label>
+              <label class="chk-row"><input type="checkbox" id="opt-markers" checked /> Drop take markers</label>
+              <label class="stepper-row">
+                <span>Min take length (s)</span>
+                <input type="number" id="opt-min-dur" value="4" min="1" max="60" step="1" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button id="btn-run-auto" class="btn btn-primary">Analyze &amp; Auto-Cut</button>
+          <button id="btn-analyze" class="btn btn-secondary">Analyze Only</button>
+          <button id="btn-cancel" class="btn btn-danger" disabled>Stop</button>
+        </div>
+
+        <div class="telemetry-bar">
+          <div class="telemetry-top">
+            <span id="status-text">Ready. Select footage &amp; song and click Analyze &amp; Auto-Cut.</span>
+            <span id="progress-pct">0%</span>
+          </div>
+          <div class="meter-track"><div id="progress-fill" class="meter-fill"></div></div>
+        </div>
+
+        <!-- Visual Sync Timeline Preview -->
+        <div class="pane-box" id="timeline-box" style="display:none;">
+          <div class="pane-head">
+            <span class="pane-title">Visual Timeline Sync Map</span>
+            <span style="font-size:10px;color:#8E95A8;">Click any take block to jump playhead</span>
+          </div>
+          <div class="pane-body" style="padding:8px;">
+            <div class="mini-timeline" id="mini-timeline"></div>
+          </div>
+        </div>
+
+        <!-- Detected Takes Inspector -->
+        <div class="pane-box">
+          <div class="pane-head">
+            <span class="pane-title">Detected Takes (<span id="take-count">0</span>)</span>
+            <div style="display:flex;gap:5px;">
+              <button id="btn-export-xml" class="btn btn-icon" disabled title="Export synced sequence as Premiere Pro XML">Export XML</button>
+              <button id="btn-apply" class="btn btn-green" disabled>Apply Cuts to Premiere</button>
+            </div>
+          </div>
+          <div class="pane-body" style="padding:8px;">
+            <div id="takes-list" class="takes-list">
+              <div class="empty-state">No takes detected yet. Run <strong>Analyze &amp; Auto-Cut</strong> or <strong>Analyze Only</strong> above.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: FLATTEN & LINK ==================== -->
+      <section class="tab-pane" id="pane-flatten">
+        <div class="callout">
+          <div class="callout-icon">✦</div>
+          <div>
+            <h3>100% Non-Destructive &amp; Color-Safe Playable Reel</h3>
+            <p>Leaves your original stacked sequence completely untouched. Clones each take with 100% of its Premiere Pro 27 Color stack (<code>Adjust 1</code>), <code>ACEScct</code> working color space, Lumetri Color, <code>ProRes RAW</code> settings, and Adjustment Layers intact—turns all track eyeballs ON, lines every take up back-to-back on <strong>V1</strong>, and natively links each clip to its exact synced slice of the song on <strong>A1</strong>.</p>
+          </div>
+        </div>
+
+        <div class="pane-box">
+          <div class="pane-head">
+            <span class="pane-title">Playable Reel Options</span>
+            <span style="font-size:10px;color:#4AD991;font-weight:600;">Zero Destructive Track Moves</span>
+          </div>
+          <div class="pane-body">
+            <div class="opts-grid">
+              <label class="stepper-row">
+                <span>Gap between takes (s)</span>
+                <input type="number" id="flatten-gap" value="0" min="0" max="10" step="0.5" />
+              </label>
+              <label class="chk-row"><input type="checkbox" id="flatten-markers" checked /> Add take cut markers</label>
+            </div>
+            <button id="btn-flatten" class="btn btn-violet" style="padding:10px 14px;font-size:12px;">
+              Flatten Stacked Takes → Single-Track Playable Reel (V1 + A1 Linked)
+            </button>
+          </div>
+        </div>
+
+        <div class="pane-box">
+          <div class="pane-head">
+            <span class="pane-title">Flattened Reel Output</span>
+            <span id="flatten-summary" style="font-family:var(--mono);font-size:10px;color:#8E95A8;">Idle</span>
+          </div>
+          <div class="pane-body" style="padding:8px;">
+            <div id="flatten-results" class="takes-list">
+              <div class="empty-state">Open any stacked synced sequence in Premiere Pro and click <strong>Flatten Stacked Takes</strong> above.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: IMPORT & LOGS ==================== -->
+      <section class="tab-pane" id="pane-tools">
+        <div class="pane-box">
+          <div class="pane-head">
+            <span class="pane-title">Direct Import From Disk Into Premiere</span>
+            <span style="font-size:10px;color:#8E95A8;">Auto-imports &amp; creates matching sequence</span>
+          </div>
+          <div class="pane-body">
+            <div class="field-stack">
+              <span class="field-label"><span>Camera / Video File</span><span>MOV · MP4 · MXF · MKV</span></span>
+              <div class="file-row">
+                <input type="text" id="manual-video" placeholder="Select or paste path to video file..." />
+                <button id="btn-browse-video" class="btn btn-secondary">Browse…</button>
+              </div>
+            </div>
+            <div class="field-stack">
+              <span class="field-label"><span>Reference Song Audio</span><span>WAV · FLAC · MP3 · M4A · AIFF</span></span>
+              <div class="file-row">
+                <input type="text" id="manual-song" placeholder="Select or paste path to song file..." />
+                <button id="btn-browse-song" class="btn btn-secondary">Browse…</button>
+              </div>
+            </div>
+            <button id="btn-import-run" class="btn btn-primary">Import Into Premiere, Analyze &amp; Auto-Cut</button>
+          </div>
+        </div>
+
+        <div class="pane-box">
+          <div class="pane-head">
+            <span class="pane-title">Engine Telemetry &amp; Diagnostic Log</span>
+            <div style="display:flex;gap:5px;">
+              <button id="btn-copy-log" class="btn btn-icon">Copy</button>
+              <button id="btn-clear-log" class="btn btn-icon">Clear</button>
+            </div>
+          </div>
+          <div class="pane-body" style="padding:8px;">
+            <pre id="log" class="console"></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>SongSync Cutter · MIT Open Source</span>
+      <span class="footer-right">48 kHz GCC-PHAT · 254.016 GHz Tick Precision</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var seqNameEl = document.getElementById('seq-name');
+      var trackSummaryEl = document.getElementById('track-summary');
+      var connBadge = document.getElementById('conn-badge');
+      var connText = document.getElementById('conn-text');
+      var videoSelect = document.getElementById('video-select');
+      var songSelect = document.getElementById('song-select');
+      var modeCards = document.querySelectorAll('.mode-card');
+      var optNewSeq = document.getElementById('opt-new-seq');
+      var optMuteCam = document.getElementById('opt-mute-cam');
+      var optMarkers = document.getElementById('opt-markers');
+      var optMinDur = document.getElementById('opt-min-dur');
+
+      var btnRefresh = document.getElementById('btn-refresh');
+      var btnRunAuto = document.getElementById('btn-run-auto');
+      var btnAnalyze = document.getElementById('btn-analyze');
+      var btnCancel = document.getElementById('btn-cancel');
+      var btnApply = document.getElementById('btn-apply');
+      var btnExportXml = document.getElementById('btn-export-xml');
+      var btnFlatten = document.getElementById('btn-flatten');
+      var flattenGap = document.getElementById('flatten-gap');
+      var flattenMarkers = document.getElementById('flatten-markers');
+      var flattenSummary = document.getElementById('flatten-summary');
+      var flattenResults = document.getElementById('flatten-results');
+
+      var manualVideo = document.getElementById('manual-video');
+      var manualSong = document.getElementById('manual-song');
+      var btnBrowseVideo = document.getElementById('btn-browse-video');
+      var btnBrowseSong = document.getElementById('btn-browse-song');
+      var btnImportRun = document.getElementById('btn-import-run');
+      var btnCopyLog = document.getElementById('btn-copy-log');
+      var btnClearLog = document.getElementById('btn-clear-log');
+
+      var statusText = document.getElementById('status-text');
+      var progressPct = document.getElementById('progress-pct');
+      var progressFill = document.getElementById('progress-fill');
+      var takeCountEl = document.getElementById('take-count');
+      var takesListEl = document.getElementById('takes-list');
+      var timelineBox = document.getElementById('timeline-box');
+      var miniTimeline = document.getElementById('mini-timeline');
+      var logEl = document.getElementById('log');
+
+      var selectedMode = 'stack_over_song';
+      var sequenceState = null;
+      var lastAnalysis = null;
+      var pollTimer = null;
+
+      // Tab switching
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var target = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+          });
+          document.querySelectorAll('.tab-pane').forEach(function (p) {
+            p.classList.toggle('active', p.id === 'pane-' + target);
+          });
+        });
+      });
+
+      // Output mode segmented cards
+      modeCards.forEach(function (card) {
+        card.addEventListener('click', function () {
+          selectedMode = card.dataset.mode;
+          modeCards.forEach(function (c) {
+            c.classList.toggle('selected', c === card);
+          });
+        });
+      });
+
+      function appendLog(msg) {
+        var ts = new Date().toTimeString().slice(0, 8);
+        logEl.textContent = (logEl.textContent + '[' + ts + '] ' + msg + '\n').slice(-24000);
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+
+      function setStatus(msg, pct) {
+        statusText.textContent = msg;
+        if (typeof pct === 'number') {
+          var clamped = Math.max(0, Math.min(100, Math.round(pct)));
+          progressPct.textContent = clamped + '%';
+          progressFill.style.width = clamped + '%';
+        }
+      }
+
+      function setBusy(busy) {
+        btnRefresh.disabled = busy;
+        btnRunAuto.disabled = busy;
+        btnAnalyze.disabled = busy;
+        btnFlatten.disabled = busy;
+        btnImportRun.disabled = busy;
+        btnCancel.disabled = !busy;
+        var hasTakes = Boolean(lastAnalysis && lastAnalysis.takes && lastAnalysis.takes.length);
+        btnApply.disabled = busy || !hasTakes;
+        btnExportXml.disabled = busy || !hasTakes;
+      }
+
+      function formatDur(sec) {
+        var s = Number(sec) || 0;
+        var m = Math.floor(s / 60);
+        var rem = (s % 60).toFixed(1);
+        return m + ':' + (Number(rem) < 10 ? '0' : '') + rem;
+      }
+
+      async function api(method, url, body) {
+        var opts = { method: method, headers: {} };
+        if (body !== undefined) {
+          opts.headers['Content-Type'] = 'application/json';
+          opts.body = JSON.stringify(body);
+        }
+        var resp = await fetch(url, opts);
+        var data = await resp.json();
+        if (!resp.ok || !data || data.ok === false) {
+          throw new Error((data && data.error) || ('HTTP ' + resp.status));
+        }
+        return data;
+      }
+
+      function populateSelect(sel, items, emptyLabel) {
+        sel.innerHTML = '';
+        if (!items.length) {
+          var opt = document.createElement('option');
+          opt.value = '';
+          opt.textContent = emptyLabel;
+          sel.appendChild(opt);
+          return;
+        }
+        items.forEach(function (item, idx) {
+          var o = document.createElement('option');
+          o.value = String(idx);
+          o.textContent = '[' + item.trackLabel + '] ' + item.name + '  (' + formatDur(item.durationSec) + ')';
+          o.title = item.mediaPath;
+          sel.appendChild(o);
+        });
+      }
+
+      async function refreshSequence() {
+        try {
+          setStatus('Inspecting active Premiere Pro sequence...', 0);
+          var data = await api('GET', '/api/sequence');
+          connBadge.classList.remove('offline');
+          connText.textContent = 'Premiere Live';
+          sequenceState = data;
+          seqNameEl.textContent = data.sequenceName || '(Unnamed)';
+          trackSummaryEl.textContent = (data.videoTrackCount || 0) + 'V · ' + (data.audioTrackCount || 0) + 'A';
+
+          var videos = data.videoClips || [];
+          var audios = data.audioClips || [];
+          var songs = audios.filter(function (a) { return a.isStandaloneSong; });
+          if (!songs.length) songs = audios;
+          sequenceState._songsList = songs;
+
+          populateSelect(videoSelect, videos, 'No video clips on timeline');
+          populateSelect(songSelect, songs, 'No reference song on timeline');
+
+          var selV = videos.findIndex(function (v) { return v.selected; });
+          if (selV >= 0) videoSelect.value = String(selV);
+          var selS = songs.findIndex(function (a) { return a.selected; });
+          if (selS >= 0) songSelect.value = String(selS);
+
+          appendLog('Connected: "' + data.sequenceName + '" (' + videos.length + ' video, ' + songs.length + ' song)');
+          setStatus('Ready — ' + videos.length + ' video clip(s), ' + songs.length + ' song track(s) detected.', 0);
+        } catch (err) {
+          connBadge.classList.add('offline');
+          connText.textContent = 'No Sequence';
+          seqNameEl.textContent = 'None';
+          trackSummaryEl.textContent = '0V · 0A';
+          populateSelect(videoSelect, [], 'Open a sequence with footage + song');
+          populateSelect(songSelect, [], 'Open a sequence with footage + song');
+          setStatus(err.message, 0);
+          appendLog('Inspect: ' + err.message);
+        }
+      }
+
+      function renderMiniTimeline(takes, songDur) {
+        if (!takes || !takes.length) {
+          timelineBox.style.display = 'none';
+          return;
+        }
+        var maxT = Math.max(songDur || 0, 10);
+        takes.forEach(function (t) {
+          if (t.song_out_sec > maxT) maxT = t.song_out_sec;
+        });
+
+        miniTimeline.innerHTML = '';
+
+        // Ruler
+        var ruler = document.createElement('div');
+        ruler.className = 'tl-ruler';
+        for (var r = 0; r <= 4; r++) {
+          var sp = document.createElement('span');
+          sp.textContent = formatDur((maxT * r) / 4);
+          ruler.appendChild(sp);
+        }
+        miniTimeline.appendChild(ruler);
+
+        // Video lanes (top down V5 -> V1 like Premiere Pro!)
+        for (var i = takes.length - 1; i >= 0; i--) {
+          var tk = takes[i];
+          var lane = document.createElement('div');
+          lane.className = 'tl-lane';
+
+          var lbl = document.createElement('div');
+          lbl.className = 'tl-label';
+          lbl.textContent = 'V' + (i + 1);
+
+          var trk = document.createElement('div');
+          trk.className = 'tl-track';
+
+          var block = document.createElement('div');
+          block.className = 'tl-clip';
+          var leftPct = Math.max(0, (tk.song_in_sec / maxT) * 100);
+          var widthPct = Math.max(2.5, ((tk.song_out_sec - tk.song_in_sec) / maxT) * 100);
+          block.style.left = leftPct.toFixed(2) + '%';
+          block.style.width = Math.min(100 - leftPct, widthPct).toFixed(2) + '%';
+          block.style.textOverflow = 'ellipsis';
+          block.textContent = widthPct < 13 ? ('T' + tk.take_index) : ('Take ' + tk.take_index + ' (' + tk.duration_sec.toFixed(1) + 's)');
+          block.title = 'Click to jump playhead to Take ' + tk.take_index + ' (Song ' + tk.song_in_tc + ' → ' + tk.song_out_tc + ')';
+          (function (takeObj) {
+            block.addEventListener('click', function () {
+              var ticks = selectedMode === 'stack_over_song' ? takeObj.song_in_ticks : takeObj.video_in_ticks;
+              api('POST', '/api/jump', { ticks: String(ticks) }).catch(function () {});
+            });
+          })(tk);
+
+          trk.appendChild(block);
+          lane.appendChild(lbl);
+          lane.appendChild(trk);
+          miniTimeline.appendChild(lane);
+        }
+
+        // Audio master song lane A1
+        var aLane = document.createElement('div');
+        aLane.className = 'tl-lane';
+        var aLbl = document.createElement('div');
+        aLbl.className = 'tl-label audio';
+        aLbl.textContent = 'A1';
+        var aTrk = document.createElement('div');
+        aTrk.className = 'tl-track';
+        var wave = document.createElement('div');
+        wave.className = 'tl-song-wave';
+        wave.style.width = Math.min(100, ((songDur || maxT) / maxT) * 100).toFixed(2) + '%';
+        aTrk.appendChild(wave);
+        aLane.appendChild(aLbl);
+        aLane.appendChild(aTrk);
+        miniTimeline.appendChild(aLane);
+
+        timelineBox.style.display = 'block';
+      }
+
+      function renderTakes(takes, songDur) {
+        takeCountEl.textContent = String(takes.length);
+        takesListEl.innerHTML = '';
+        renderMiniTimeline(takes, songDur);
+
+        if (!takes.length) {
+          takesListEl.innerHTML = '<div class="empty-state">No occurrences of this song were matched.</div>';
+          btnApply.disabled = true;
+          btnExportXml.disabled = true;
+          return;
+        }
+
+        takes.forEach(function (tk, i) {
+          var row = document.createElement('div');
+          row.className = 'take-item';
+
+          var chk = document.createElement('input');
+          chk.type = 'checkbox';
+          chk.checked = true;
+          chk.dataset.idx = String(i);
+          chk.className = 'take-chk';
+          chk.style.accentColor = '#2680EB';
+
+          var info = document.createElement('div');
+          var top = document.createElement('div');
+          top.className = 'take-top';
+          top.innerHTML =
+            '<span class="take-name">Take ' + tk.take_index + '</span>' +
+            '<span class="badge badge-dur">' + tk.duration_sec.toFixed(2) + 's</span>' +
+            '<span class="badge badge-lock">z=' + tk.phat_zscore + '</span>' +
+            '<span class="badge badge-delta">Δ' + Math.abs(tk.env_phat_diff_ms).toFixed(2) + 'ms</span>';
+
+          var tc = document.createElement('div');
+          tc.className = 'take-tc';
+          tc.textContent = 'VID ' + tk.video_in_tc + '→' + tk.video_out_tc +
+            '  |  SONG ' + tk.song_in_tc + '→' + tk.song_out_tc +
+            '  |  OFF ' + (tk.offset_sec >= 0 ? '+' : '') + tk.offset_sec.toFixed(6) + 's';
+
+          info.appendChild(top);
+          info.appendChild(tc);
+
+          var jump = document.createElement('button');
+          jump.className = 'btn btn-icon';
+          jump.textContent = 'Jump';
+          jump.addEventListener('click', function () {
+            var ticks = selectedMode === 'stack_over_song' ? tk.song_in_ticks : tk.video_in_ticks;
+            api('POST', '/api/jump', { ticks: String(ticks) }).catch(function (e) {
+              appendLog('Jump error: ' + e.message);
+            });
+          });
+
+          row.appendChild(chk);
+          row.appendChild(info);
+          row.appendChild(jump);
+          takesListEl.appendChild(row);
+        });
+
+        btnApply.disabled = false;
+        btnExportXml.disabled = false;
+      }
+
+      async function startAnalysis(videoClip, songClip, autoApply) {
+        var minDur = Math.max(1, parseFloat(optMinDur.value) || 4);
+        setBusy(true);
+        setStatus('Launching 48 kHz multi-take matching engine...', 3);
+        appendLog('Analyzing footage: ' + videoClip.mediaPath);
+        appendLog('Reference song: ' + songClip.mediaPath);
+
+        try {
+          var startRes = await api('POST', '/api/analyze', {
+            videoPath: videoClip.mediaPath,
+            songPath: songClip.mediaPath,
+            minDuration: minDur
+          });
+          var jobId = startRes.jobId;
+          var lastLogLen = 0;
+
+          pollTimer = setInterval(async function () {
+            try {
+              var st = await api('GET', '/api/job?id=' + encodeURIComponent(jobId));
+              setStatus(st.message || 'Analyzing audio...', st.pct || 0);
+              if (Array.isArray(st.logs) && st.logs.length > lastLogLen) {
+                for (var k = lastLogLen; k < st.logs.length; k++) appendLog(st.logs[k]);
+                lastLogLen = st.logs.length;
+              }
+              if (st.state === 'done') {
+                clearInterval(pollTimer); pollTimer = null;
+                var songDur = (st.result && st.result.song && st.result.song.duration) || 0;
+                lastAnalysis = {
+                  video: videoClip,
+                  song: songClip,
+                  songDuration: songDur,
+                  takes: (st.result && st.result.takes) || [],
+                  raw: st.result
+                };
+                renderTakes(lastAnalysis.takes, songDur);
+                appendLog('Completed: ' + lastAnalysis.takes.length + ' take(s) matched in ' + st.result.elapsed_sec + 's.');
+                if (autoApply && lastAnalysis.takes.length > 0) {
+                  await applyCuts();
+                } else {
+                  setStatus('Found ' + lastAnalysis.takes.length + ' synced take(s) in ' + st.result.elapsed_sec + 's.', 100);
+                  setBusy(false);
+                }
+              } else if (st.state === 'error' || st.state === 'cancelled') {
+                clearInterval(pollTimer); pollTimer = null;
+                setStatus(st.error || 'Cancelled.', 0);
+                setBusy(false);
+              }
+            } catch (pollErr) {
+              clearInterval(pollTimer); pollTimer = null;
+              setStatus('Poll error: ' + pollErr.message, 0);
+              setBusy(false);
+            }
+          }, 250);
+        } catch (err) {
+          setStatus('Error: ' + err.message, 0);
+          appendLog('Analyze error: ' + err.message);
+          setBusy(false);
+        }
+      }
+
+      async function applyCuts() {
+        if (!lastAnalysis || !lastAnalysis.takes.length) return;
+        var checks = takesListEl.querySelectorAll('.take-chk');
+        var selectedTakes = [];
+        for (var i = 0; i < checks.length; i++) {
+          if (checks[i].checked) {
+            var idx = parseInt(checks[i].dataset.idx, 10);
+            if (lastAnalysis.takes[idx]) selectedTakes.push(lastAnalysis.takes[idx]);
+          }
+        }
+        if (!selectedTakes.length) {
+          setStatus('Check at least one take to apply.', 100);
+          setBusy(false);
+          return;
+        }
+        try {
+          setBusy(true);
+          setStatus('Cutting & syncing ' + selectedTakes.length + ' take(s) in Premiere Pro...', 95);
+          var res = await api('POST', '/api/apply', {
+            videoNodeId: lastAnalysis.video.nodeId || '',
+            videoPath: lastAnalysis.video.mediaPath,
+            songNodeId: lastAnalysis.song.nodeId || '',
+            songPath: lastAnalysis.song.mediaPath,
+            mode: selectedMode,
+            createNewSequence: optNewSeq.checked,
+            muteCameraAudio: optMuteCam.checked,
+            addMarkers: optMarkers.checked,
+            takes: selectedTakes
+          });
+          setStatus('Done! Created "' + res.sequenceName + '" (' + res.takesApplied + ' synced takes).', 100);
+          appendLog('Applied ' + res.takesApplied + ' take(s) to "' + res.sequenceName + '" [' + res.mode + '].');
+          await refreshSequence();
+        } catch (err) {
+          setStatus('Premiere apply error: ' + err.message, 0);
+          appendLog('Apply error: ' + err.message);
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      function getSelectedPair() {
+        if (!sequenceState) throw new Error('Click Refresh after opening a Premiere sequence.');
+        var vClip = (sequenceState.videoClips || [])[parseInt(videoSelect.value, 10)];
+        var sClip = (sequenceState._songsList || [])[parseInt(songSelect.value, 10)];
+        if (!vClip) throw new Error('Select a video clip on a video track first.');
+        if (!sClip) throw new Error('Select a reference song on an audio track first.');
+        return { video: vClip, song: sClip };
+      }
+
+      btnRefresh.addEventListener('click', refreshSequence);
+      btnRunAuto.addEventListener('click', function () {
+        try { var p = getSelectedPair(); startAnalysis(p.video, p.song, true); }
+        catch (e) { setStatus(e.message, 0); }
+      });
+      btnAnalyze.addEventListener('click', function () {
+        try { var p = getSelectedPair(); startAnalysis(p.video, p.song, false); }
+        catch (e) { setStatus(e.message, 0); }
+      });
+      btnApply.addEventListener('click', applyCuts);
+
+      btnExportXml.addEventListener('click', async function () {
+        if (!lastAnalysis || !lastAnalysis.raw) return;
+        try {
+          setBusy(true);
+          setStatus('Exporting Premiere Pro XML...', 90);
+          var res = await api('POST', '/api/export-xml', { result: lastAnalysis.raw });
+          setStatus('Exported XML: ' + res.xmlPath, 100);
+          appendLog('Exported Premiere XML: ' + res.xmlPath);
+        } catch (e) {
+          setStatus('XML export error: ' + e.message, 0);
+          appendLog('XML export error: ' + e.message);
+        } finally {
+          setBusy(false);
+        }
+      });
+
+      btnFlatten.addEventListener('click', async function () {
+        try {
+          setBusy(true);
+          flattenSummary.textContent = 'Building reel...';
+          var sClip = sequenceState && sequenceState._songsList ? sequenceState._songsList[parseInt(songSelect.value, 10)] : null;
+          var res = await api('POST', '/api/flatten', {
+            songNodeId: sClip ? sClip.nodeId : '',
+            songPath: sClip ? sClip.mediaPath : '',
+            addMarkers: flattenMarkers.checked,
+            gapSeconds: parseFloat(flattenGap.value) || 0
+          });
+          flattenSummary.textContent = res.totalClips + ' linked takes on V1 + A1';
+          flattenResults.innerHTML = '';
+          (res.clips || []).forEach(function (c, i) {
+            var row = document.createElement('div');
+            row.className = 'take-item';
+            row.style.borderLeftColor = '#8D6FF0';
+            row.innerHTML =
+              '<span class="badge badge-delta">#' + (i + 1) + '</span>' +
+              '<div>' +
+                '<div class="take-top"><span class="take-name">' + c.name + '</span>' +
+                '<span class="badge badge-dur">' + c.track + ' + A1</span>' +
+                '<span class="badge badge-lock">Color-Safe · Linked</span></div>' +
+                '<div class="take-tc">REEL ' + formatDur(c.startSec) + '→' + formatDur(c.endSec) +
+                '  |  SONG ' + formatDur(c.songInSec) + '→' + formatDur(c.songOutSec) + '</div>' +
+              '</div><span></span>';
+            flattenResults.appendChild(row);
+          });
+          appendLog('Created Playable Reel "' + res.sequenceName + '" (' + res.totalClips + ' takes, original "' + res.originalSequenceUntouched + '" untouched).');
+          setStatus('Created "' + res.sequenceName + '" — ready to press Spacebar!', 100);
+          await refreshSequence();
+        } catch (err) {
+          flattenSummary.textContent = 'Error';
+          appendLog('Flatten error: ' + err.message);
+          setStatus('Flatten error: ' + err.message, 0);
+        } finally {
+          setBusy(false);
+        }
+      });
+
+      async function browseFile(kind, inputEl) {
+        try {
+          var res = await api('POST', '/api/browse', { kind: kind });
+          if (res.path) inputEl.value = res.path;
+        } catch (e) {
+          appendLog('Browse cancelled or unavailable: ' + e.message);
+        }
+      }
+
+      btnBrowseVideo.addEventListener('click', function () { browseFile('video', manualVideo); });
+      btnBrowseSong.addEventListener('click', function () { browseFile('song', manualSong); });
+      btnImportRun.addEventListener('click', function () {
+        var vp = manualVideo.value.trim().replace(/^"|"$/g, '');
+        var sp = manualSong.value.trim().replace(/^"|"$/g, '');
+        if (!vp || !sp) { setStatus('Select both video and song files first.', 0); return; }
+        document.querySelector('.tab-btn[data-tab="sync"]').click();
+        startAnalysis({ mediaPath: vp, nodeId: '' }, { mediaPath: sp, nodeId: '' }, true);
+      });
+
+      btnCancel.addEventListener('click', function () {
+        api('POST', '/api/cancel', {}).catch(function () {});
+        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+        setBusy(false);
+        setStatus('Cancelled.', 0);
+      });
+
+      btnCopyLog.addEventListener('click', function () {
+        if (navigator.clipboard) navigator.clipboard.writeText(logEl.textContent || '');
+      });
+      btnClearLog.addEventListener('click', function () { logEl.textContent = ''; });
+
+      // Optional visual showcase mode (?demo=1) for documentation screenshots only
+      if (window.location.search.indexOf('demo=1') !== -1) {
+        connBadge.classList.remove('offline');
+        connText.textContent = 'Premiere Live';
+        seqNameEl.textContent = 'DanceShoot_4K_RAW';
+        trackSummaryEl.textContent = '5V · 2A';
+        populateSelect(videoSelect, [{ trackLabel: 'V1', name: 'A001_C025_ProResRAW.MOV', durationSec: 425.8, mediaPath: '' }], '');
+        populateSelect(songSelect, [{ trackLabel: 'A1', name: 'MasterTrack_48k.wav', durationSec: 236.1, mediaPath: '' }], '');
+        setStatus('Found 5 synced takes in 14.2s — 48 kHz sub-millisecond lock.', 100);
+        renderTakes([
+          { take_index: 1, video_in_tc: '00:00.000', video_out_tc: '00:40.992', song_in_tc: '00:08.431', song_out_tc: '00:49.423', song_in_sec: 8.431, song_out_sec: 49.423, duration_sec: 40.992, offset_sec: -8.431266, phat_zscore: 10.63, env_phat_diff_ms: -0.547, song_in_ticks: '0', video_in_ticks: '0' },
+          { take_index: 2, video_in_tc: '01:00.531', video_out_tc: '01:54.848', song_in_tc: '00:00.000', song_out_tc: '00:54.317', song_in_sec: 0.0, song_out_sec: 54.317, duration_sec: 54.317, offset_sec: 60.531317, phat_zscore: 9.03, env_phat_diff_ms: -0.223, song_in_ticks: '0', video_in_ticks: '0' },
+          { take_index: 3, video_in_tc: '03:24.306', video_out_tc: '03:45.856', song_in_tc: '00:00.000', song_out_tc: '00:21.550', song_in_sec: 0.0, song_out_sec: 21.550, duration_sec: 21.550, offset_sec: 204.305843, phat_zscore: 11.47, env_phat_diff_ms: -0.249, song_in_ticks: '0', video_in_ticks: '0' },
+          { take_index: 4, video_in_tc: '04:19.145', video_out_tc: '04:57.264', song_in_tc: '00:00.000', song_out_tc: '00:38.119', song_in_sec: 0.0, song_out_sec: 38.119, duration_sec: 38.119, offset_sec: 259.145441, phat_zscore: 12.26, env_phat_diff_ms: -0.412, song_in_ticks: '0', video_in_ticks: '0' },
+          { take_index: 5, video_in_tc: '06:11.320', video_out_tc: '07:00.256', song_in_tc: '00:00.000', song_out_tc: '00:48.936', song_in_sec: 0.0, song_out_sec: 48.936, duration_sec: 48.936, offset_sec: 371.320331, phat_zscore: 10.15, env_phat_diff_ms: -0.525, song_in_ticks: '0', video_in_ticks: '0' }
+        ], 236.1);
+      } else {
+        refreshSequence();
+      }
+    })();
+  </script>
+</body>
+</html>
